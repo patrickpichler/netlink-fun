@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: netlink-fun
+  labels:
+    app: netlink-fun
+spec:
+  selector:
+    matchLabels:
+      app: netlink-fun
+  template:
+    metadata:
+      annotations:
+        kubectl.kubernetes.io/default-container:  netlink-fun
+      labels:
+        app: netlink-fun
+    spec:
+      tolerations:
+      # this toleration is to have the daemonset runnable on master nodes
+      # remove it if your masters can't run pods
+      - key: node-role.kubernetes.io/master
+        effect: NoSchedule
+      containers:
+      - name: netlink-fun
+        image: europe-central2-docker.pkg.dev/castlocal-patrick2/netlink-fun/agent:dev
+      imagePullSecrets:
+      - name: artifact-registry
